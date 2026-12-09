@@ -47,10 +47,11 @@ npm run lint    # ESLint (flat config, next core-web-vitals + typescript)
 
 ### 인증과 데이터 격리
 - 모든 페이지와 API를 Clerk로 보호하며, 미로그인 접근은 로그인 페이지로 보냅니다.
-- 모든 엔드포인트는 Clerk 세션에서 `userId`를 읽고, 모든 데이터는 `userId` 기준으로 분리해 저장·조회합니다.
+- 모든 엔드포인트는 Clerk 세션에서 `userId`를 읽고, 기사(`articles`)는 `userId` 기준으로 분리해 저장·조회합니다.
+- 카테고리(`categories`)는 `userId` 없이 모든 계정이 공유하는 전역 목록입니다.
 
 ### 데이터 모델 (Drizzle)
-- `categories`: id, userId, name, description, isDefault(「기타」 보호용), createdAt / unique(userId, name)
+- `categories`: id, name, createdAt / unique(name). `userId`, `description`, `isDefault` 컬럼은 없습니다.
 - `articles`: id, userId, sourceName, url, originalTitle, titleKo, summaryKo, categoryId(nullable), publishedAt, notionPageUrl(nullable), createdAt / unique(userId, url)
 - `articles`의 `(userId, url)` 유니크 제약이 중복 수집 방지의 기준입니다.
 
@@ -64,9 +65,10 @@ npm run lint    # ESLint (flat config, next core-web-vitals + typescript)
 - 필요하면 묶음 단위로 병렬 처리합니다. 일부 기사가 실패해도 나머지는 저장하고, 완료 시 "N건 추가됨"과 실패 건수를 알립니다.
 
 ### 카테고리 규칙
-- 최초 로그인 시 기본 카테고리를 자동 생성합니다: 모델/연구, 제품/서비스, 투자/비즈니스, 규제/정책, 기타.
-- 「기타」(`isDefault`)는 삭제할 수 없습니다. 카테고리를 삭제하면 해당 기사는 「기타」로 이동합니다.
-- 이름과 설명을 수정할 수 있고, 설명은 Claude 분류 시 힌트로 사용합니다.
+- 카테고리가 하나도 없으면 기본 카테고리를 자동 생성합니다: 모델/연구, 제품/서비스, 투자/비즈니스, 규제/정책, 기타.
+- 「기타」는 이름(`name = '기타'`)으로 구분하며 삭제할 수 없습니다. 카테고리를 삭제하면 해당 기사는 「기타」로 이동합니다.
+- 이름을 수정할 수 있습니다. 설명 컬럼이 없으므로 Claude 분류는 카테고리 이름만 사용합니다.
+- 카테고리는 전역 공유이므로 한 계정의 추가·수정·삭제가 모든 계정에 반영됩니다.
 - 변경 사항은 이후 수집부터 반영되며, 기존 기사의 일괄 재분류는 범위 밖입니다.
 
 ### Notion 저장
