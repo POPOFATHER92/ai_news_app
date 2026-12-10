@@ -30,7 +30,9 @@
 | 성공 (저장됨) | `text-emerald-700`, `bg-emerald-50` |
 | 오류 | `text-red-700`, `bg-red-50`, `border-red-200` |
 
-- 카테고리 뱃지는 색을 카테고리마다 다르게 하지 않고 `bg-slate-100 text-slate-700`으로 통일합니다. 카테고리는 사용자가 마음대로 추가하므로 색을 고정할 수 없기 때문입니다.
+- 카테고리 뱃지는 카테고리마다 색을 다르게 합니다. 카테고리는 사용자가 마음대로 추가하므로 이름별로 색을 고정하지 않고, `lib/categoryColor.ts`의 `categoryColor(id, name)`가 카테고리 id로 8색 팔레트(`bg-{색}-50 text-{색}-700`, 밝은 색은 `-800`)에서 골라 같은 카테고리는 항상 같은 색이 되게 합니다. 포인트 색(`indigo`)과 오류 색(`red`)은 팔레트에서 뺍니다.
+- 「기타」와 미분류 기사는 중립 색 `bg-slate-100 text-slate-700`을 씁니다.
+- 카테고리 바의 칩도 같은 색을 씁니다. 선택되지 않은 칩은 카드 라벨과 같은 옅은 색(`soft`), 선택된 칩은 같은 계열의 진한 색(`solid`, 예: `bg-sky-600 text-white`)입니다. 「전체」 칩만 포인트 색(`indigo`)을 유지합니다.
 - 다크 모드는 지금은 지원하지 않습니다. 필요해지면 같은 표에 `dark:` 변형을 추가합니다.
 
 ## 4. 글꼴과 글자
@@ -165,7 +167,7 @@
 
 ```tsx
 <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-  <span className="mb-3 w-fit rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+  <span className={`mb-3 w-fit rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor(categoryId, categoryName).soft}`}>
     모델/연구
   </span>
 

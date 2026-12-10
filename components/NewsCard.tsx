@@ -1,14 +1,25 @@
 import type { ArticleWithCategory } from "@/lib/articles";
+import { categoryColor } from "@/lib/categoryColor";
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul" });
 
 export default function NewsCard({ article }: { article: ArticleWithCategory }) {
-  const { url, titleKo, summaryKo, sourceName, publishedAt, categoryName, notionPageUrl } =
-    article;
+  const {
+    url,
+    titleKo,
+    summaryKo,
+    sourceName,
+    publishedAt,
+    categoryId,
+    categoryName,
+    notionPageUrl,
+  } = article;
 
   return (
     <article className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <span className="mb-3 w-fit rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+      <span
+        className={`mb-3 w-fit rounded-full px-2.5 py-0.5 text-xs font-medium ${categoryColor(categoryId, categoryName).soft}`}
+      >
         {categoryName ?? "기타"}
       </span>
 

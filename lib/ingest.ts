@@ -1,5 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { translateArticle } from "@/lib/claude";
+import { getCategories } from "@/lib/articles";
+import { ensureDefaultCategories, FALLBACK_CATEGORY } from "@/lib/categories";
+import { processArticle } from "@/lib/claude";
 import { db } from "@/lib/db";
 import { articles, type NewArticle } from "@/lib/db/schema";
 import { FEED_SOURCES, fetchFeed, type FeedItem } from "@/lib/rss";
@@ -45,16 +47,27 @@ export async function ingestNews(userId: string): Promise<IngestResult> {
   const existingUrls = new Set(existing.map((row) => row.url));
   const fresh = unique.filter((item) => !existingUrls.has(item.url));
 
-  // 3. 묶음 단위로 병렬 번역한다. 실패한 기사는 건너뛰고 건수만 센다.
+  if (fresh.length === 0) return { added: 0, failed: 0, failedSources };
+
+  // 3. 분류에 쓸 카테고리 목록을 수집 시점에 읽는다. 추가·수정은 다음 수집부터 반영된다.
+  await ensureDefaultCategories();
+  const categoryList = await getCategories();
+  const nameToId = new Map(categoryList.map((c) => [c.name, c.id]));
+  const fallbackId = nameToId.get(FALLBACK_CATEGORY) ?? null;
+  const names = categoryList.map((c) => c.name) as [string, ...string[]];
+
+  // 4. 묶음 단위로 병렬 처리(번역·요약·분류)한다. 실패한 기사는 건너뛰고 건수만 센다.
   const rows: NewArticle[] = [];
   let failed = 0;
   for (let i = 0; i < fresh.length; i += CONCURRENCY) {
     const batch = fresh.slice(i, i + CONCURRENCY);
-    const results = await Promise.allSettled(batch.map((item) => translateArticle(item)));
+    const results = await Promise.allSettled(
+      batch.map((item) => processArticle(item, names, FALLBACK_CATEGORY)),
+    );
     results.forEach((result, j) => {
       const item = batch[j];
       if (result.status === "rejected") {
-        console.error(`[ingest] 번역 실패 ${item.url}:`, result.reason);
+        console.error(`[ingest] 처리 실패 ${item.url}:`, result.reason);
         failed++;
         return;
       }
@@ -65,13 +78,13 @@ export async function ingestNews(userId: string): Promise<IngestResult> {
         originalTitle: item.title,
         titleKo: result.value.titleKo,
         summaryKo: result.value.summaryKo,
-        categoryId: null, // 카테고리 분류는 다음 단계에서 붙인다.
+        categoryId: nameToId.get(result.value.category) ?? fallbackId,
         publishedAt: item.publishedAt,
       });
     });
   }
 
-  // 4. 저장한다. 동시에 두 번 눌러도 (userId, url) 유니크 제약이 중복을 막는다.
+  // 5. 저장한다. 동시에 두 번 눌러도 (userId, url) 유니크 제약이 중복을 막는다.
   if (rows.length === 0) return { added: 0, failed, failedSources };
   const inserted = await db
     .insert(articles)

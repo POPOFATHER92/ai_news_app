@@ -1,14 +1,26 @@
 import Link from "next/link";
+import AddCategory from "@/components/AddCategory";
+import { categoryColor } from "@/lib/categoryColor";
 
 type Props = {
   categories: { id: number; name: string }[];
   selectedId?: number;
 };
 
+// 모든 칩에 1px 테두리를 두어 선택 여부와 관계없이 크기가 같게 한다.
 const chip =
-  "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
-const selected = `${chip} bg-indigo-600 text-white`;
-const unselected = `${chip} border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900`;
+  "shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
+
+// 「전체」는 포인트 색, 각 카테고리는 카드 라벨과 같은 색을 쓴다.
+const allSelected = `${chip} border-transparent bg-indigo-600 text-white`;
+const allUnselected = `${chip} border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900`;
+
+function categoryChip(id: number, name: string, isSelected: boolean) {
+  const color = categoryColor(id, name);
+  return isSelected
+    ? `${chip} border-transparent ${color.solid}`
+    : `${chip} border-transparent ${color.soft} ${color.hover}`;
+}
 
 export default function CategoryBar({ categories, selectedId }: Props) {
   return (
@@ -16,7 +28,7 @@ export default function CategoryBar({ categories, selectedId }: Props) {
       <Link
         href="/dashboard"
         aria-current={selectedId === undefined ? "page" : undefined}
-        className={selectedId === undefined ? selected : unselected}
+        className={selectedId === undefined ? allSelected : allUnselected}
       >
         전체
       </Link>
@@ -25,12 +37,12 @@ export default function CategoryBar({ categories, selectedId }: Props) {
           key={c.id}
           href={`/dashboard?category=${c.id}`}
           aria-current={selectedId === c.id ? "page" : undefined}
-          className={selectedId === c.id ? selected : unselected}
+          className={categoryChip(c.id, c.name, selectedId === c.id)}
         >
           {c.name}
         </Link>
       ))}
-      {/* 「+ 추가」 버튼은 카테고리 API(구현 순서 3단계)와 함께 붙인다. */}
+      <AddCategory />
     </nav>
   );
 }
