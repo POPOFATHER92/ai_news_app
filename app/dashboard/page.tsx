@@ -2,15 +2,14 @@ import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import CategoryBar from "@/components/CategoryBar";
 import NewsCard from "@/components/NewsCard";
+import NewsHeader from "@/components/NewsHeader";
 import { getArticles, getCategories } from "@/lib/articles";
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
     <main className="flex-1 bg-slate-50">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold text-slate-900">뉴스</h1>
-        </div>
+        <NewsHeader />
 
         <Suspense fallback={<DashboardSkeleton />}>
           <DashboardContent searchParams={searchParams} />
