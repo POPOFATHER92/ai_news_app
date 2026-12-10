@@ -5,6 +5,7 @@ import { categoryColor } from "@/lib/categoryColor";
 type Props = {
   categories: { id: number; name: string }[];
   selectedId?: number;
+  query?: string;
 };
 
 // 모든 칩에 1px 테두리를 두어 선택 여부와 관계없이 크기가 같게 한다.
@@ -22,11 +23,20 @@ function categoryChip(id: number, name: string, isSelected: boolean) {
     : `${chip} border-transparent ${color.soft} ${color.hover}`;
 }
 
-export default function CategoryBar({ categories, selectedId }: Props) {
+// 카테고리를 바꿔도 검색어는 유지한다.
+function dashboardHref(categoryId: number | undefined, query: string | undefined) {
+  const params = new URLSearchParams();
+  if (categoryId !== undefined) params.set("category", String(categoryId));
+  if (query) params.set("q", query);
+  const search = params.toString();
+  return search ? `/dashboard?${search}` : "/dashboard";
+}
+
+export default function CategoryBar({ categories, selectedId, query }: Props) {
   return (
-    <nav aria-label="카테고리" className="mb-6 flex items-center gap-2 overflow-x-auto pb-1">
+    <nav aria-label="카테고리" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1">
       <Link
-        href="/dashboard"
+        href={dashboardHref(undefined, query)}
         aria-current={selectedId === undefined ? "page" : undefined}
         className={selectedId === undefined ? allSelected : allUnselected}
       >
@@ -35,7 +45,7 @@ export default function CategoryBar({ categories, selectedId }: Props) {
       {categories.map((c) => (
         <Link
           key={c.id}
-          href={`/dashboard?category=${c.id}`}
+          href={dashboardHref(c.id, query)}
           aria-current={selectedId === c.id ? "page" : undefined}
           className={categoryChip(c.id, c.name, selectedId === c.id)}
         >
