@@ -1,0 +1,85 @@
+import { Suspense } from "react";
+import { auth } from "@clerk/nextjs/server";
+import CategoryBar from "@/components/CategoryBar";
+import NewsCard from "@/components/NewsCard";
+import { getArticles, getCategories } from "@/lib/articles";
+
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  return (
+    <main className="flex-1 bg-slate-50">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-bold text-slate-900">뉴스</h1>
+        </div>
+
+        <Suspense fallback={<DashboardSkeleton />}>
+          <DashboardContent searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+// 로그인 정보와 URL 쿼리는 요청 시점 데이터라 Suspense 안에서 읽는다.
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/dashboard">["searchParams"];
+}) {
+  const { userId } = await auth();
+  if (!userId) return null;
+
+  const { category } = await searchParams;
+  const parsed = Number(typeof category === "string" ? category : NaN);
+
+  const categories = await getCategories();
+  const selectedId = categories.some((c) => c.id === parsed) ? parsed : undefined;
+  const articles = await getArticles(userId, selectedId);
+
+  return (
+    <>
+      <CategoryBar categories={categories} selectedId={selectedId} />
+
+      {articles.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+          <p className="text-base font-medium text-slate-900">
+            {selectedId === undefined ? "아직 뉴스가 없습니다" : "이 카테고리에 뉴스가 없습니다"}
+          </p>
+          {selectedId === undefined && (
+            <p className="mt-1 text-sm text-slate-500">
+              「뉴스 가져오기」를 눌러 최신 AI 뉴스를 받아 보세요.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {articles.map((article) => (
+            <NewsCard key={article.id} article={article} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function DashboardSkeleton() {
+  return (
+    <>
+      <div className="mb-6 flex gap-2">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-8 w-20 animate-pulse rounded-full bg-slate-200" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="animate-pulse rounded-xl border border-slate-200 bg-white p-5">
+            <div className="mb-3 h-5 w-16 rounded-full bg-slate-100" />
+            <div className="mb-2 h-5 w-full rounded bg-slate-100" />
+            <div className="mb-4 h-5 w-2/3 rounded bg-slate-100" />
+            <div className="h-16 w-full rounded bg-slate-100" />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
