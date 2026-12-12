@@ -8,7 +8,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <span className="text-lg font-bold text-slate-900 dark:text-slate-100">AI News Collector</span>
+        <span className="text-lg font-bold text-slate-900 dark:text-slate-100">AI 뉴스 수집기</span>
         <div className="flex items-center gap-4">
           <ThemeToggle />
           <Show when="signed-in">
