@@ -11,9 +11,10 @@ type Notice =
 type FetchResult = { added: number; failed: number; failedSources: string[] };
 
 const noticeClass: Record<Notice["kind"], string> = {
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  neutral: "border-slate-200 bg-white text-slate-700",
-  error: "border-red-200 bg-red-50 text-red-800",
+  success:
+    "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200",
+  neutral: "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200",
+  error: "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200",
 };
 
 function toNotice(result: FetchResult): Notice {
@@ -71,7 +72,7 @@ export default function NewsHeader() {
   return (
     <>
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-slate-900">뉴스</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">뉴스</h1>
         <button
           type="button"
           onClick={handleFetch}

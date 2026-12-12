@@ -33,7 +33,8 @@
 - 카테고리 뱃지는 카테고리마다 색을 다르게 합니다. 카테고리는 사용자가 마음대로 추가하므로 이름별로 색을 고정하지 않고, `lib/categoryColor.ts`의 `categoryColor(id, name)`가 카테고리 id로 8색 팔레트(`bg-{색}-50 text-{색}-700`, 밝은 색은 `-800`)에서 골라 같은 카테고리는 항상 같은 색이 되게 합니다. 포인트 색(`indigo`)과 오류 색(`red`)은 팔레트에서 뺍니다.
 - 「기타」와 미분류 기사는 중립 색 `bg-slate-100 text-slate-700`을 씁니다.
 - 카테고리 바의 칩도 같은 색을 씁니다. 선택되지 않은 칩은 카드 라벨과 같은 옅은 색(`soft`), 선택된 칩은 같은 계열의 진한 색(`solid`, 예: `bg-sky-600 text-white`)입니다. 「전체」 칩만 포인트 색(`indigo`)을 유지합니다.
-- 다크 모드는 지금은 지원하지 않습니다. 필요해지면 같은 표에 `dark:` 변형을 추가합니다.
+- **다크 모드**: 헤더 오른쪽 위의 토글 버튼(`components/ThemeToggle.tsx`)으로 전환합니다. `globals.css`의 `@custom-variant dark`로 `<html class="dark">`일 때 `dark:` 변형이 적용되고, 선택은 `localStorage("theme")`에 저장됩니다(저장값이 없으면 OS 설정). 첫 화면 깜빡임은 `app/layout.tsx`의 인라인 스크립트가 막습니다.
+- 다크 모드 색 대응: 페이지 배경 `dark:bg-slate-950`, 카드·헤더·푸터 `dark:bg-slate-900`, 테두리 `dark:border-slate-800`(입력창·보조 버튼은 `-700`), 제목 `dark:text-slate-100`, 요약 `dark:text-slate-300`, 메타 `dark:text-slate-400`, 카테고리 뱃지 `dark:bg-{색}-500/15 dark:text-{색}-300`, 저장됨 `dark:bg-emerald-500/15 dark:text-emerald-300`, 오류 글자 `dark:text-red-400`. 새 요소를 만들 때도 이 대응을 함께 붙입니다.
 
 ## 4. 글꼴과 글자
 

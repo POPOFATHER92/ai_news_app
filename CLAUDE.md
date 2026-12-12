@@ -53,7 +53,7 @@ npm run lint    # ESLint (flat config, next core-web-vitals + typescript)
 - `lib/claude.ts`: 번역·요약·분류 호출
 - `lib/notion.ts`: Notion 저장 (REST API)
 - `lib/db/`: Drizzle 스키마와 클라이언트
-- `components/`: 헤더, 카드, 카테고리 바, `AuthGate`(미로그인 시 페이지 콘텐츠 숨김) 등 UI
+- `components/`: 헤더, 푸터, 카드, 카테고리 바, `ThemeToggle`(다크/라이트 전환), `AuthGate`(미로그인 시 페이지 콘텐츠 숨김) 등 UI
 - `proxy.ts`: Clerk 보호 (Next.js 16에서 `middleware.ts` 대신 쓰는 파일)
 
 ### 인증과 데이터 격리

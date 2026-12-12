@@ -17,8 +17,8 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
       <Show when="signed-in">{children}</Show>
       <Show when="signed-out">
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-          <h1 className="text-2xl font-semibold">AI News Collector</h1>
-          <p className="text-zinc-600 dark:text-zinc-400">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">AI 뉴스 수집기</h1>
+          <p className="text-slate-600 dark:text-slate-400">
             해외 AI 뉴스를 한국어로 요약해 보여드립니다. 계속하려면 로그인해 주세요.
           </p>
           <button

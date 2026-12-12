@@ -14,7 +14,7 @@ const chip =
 
 // 「전체」는 포인트 색, 각 카테고리는 카드 라벨과 같은 색을 쓴다.
 const allSelected = `${chip} border-transparent bg-indigo-600 text-white`;
-const allUnselected = `${chip} border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900`;
+const allUnselected = `${chip} border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white`;
 
 function categoryChip(id: number, name: string, isSelected: boolean) {
   const color = categoryColor(id, name);
