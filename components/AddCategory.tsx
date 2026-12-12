@@ -61,7 +61,7 @@ export default function AddCategory() {
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="shrink-0 rounded-full border border-dashed border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-500 hover:border-indigo-400 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        className="shrink-0 rounded-full border border-dashed border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-500 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-600 dark:text-slate-400 dark:hover:border-indigo-400 dark:hover:text-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
       >
         + 추가
       </button>
@@ -87,10 +87,10 @@ export default function AddCategory() {
         aria-label="새 카테고리 이름"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "add-category-error" : undefined}
-        className="w-32 rounded-full border border-indigo-400 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-indigo-200 read-only:opacity-50"
+        className="w-32 rounded-full border border-indigo-400 px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-indigo-200 read-only:opacity-50 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-indigo-900"
       />
       {error && (
-        <p id="add-category-error" role="alert" className="px-3 text-xs text-red-600">
+        <p id="add-category-error" role="alert" className="px-3 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}

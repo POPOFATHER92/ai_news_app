@@ -47,18 +47,18 @@ export default function NotionSaveFooter({
   return (
     <div className="mt-auto">
       {error && (
-        <p role="alert" className="mb-2 text-xs text-red-600">
+        <p role="alert" className="mb-2 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
-      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
         {children}
         {pageUrl ? (
           <a
             href={pageUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className={`shrink-0 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 ${focusRing}`}
+            className={`shrink-0 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 ${focusRing}`}
           >
             저장됨 ↗
           </a>
@@ -67,7 +67,7 @@ export default function NotionSaveFooter({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className={`shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+            className={`shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
           >
             {saving ? "저장 중…" : error ? "다시 시도" : "Notion 저장"}
           </button>
